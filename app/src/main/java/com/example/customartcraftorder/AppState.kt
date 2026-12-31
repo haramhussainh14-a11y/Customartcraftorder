@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 // Same package hai, is liye baaki files se khud connect ho jati hai.
 
 // ---------------- App state + saving ----------------
-enum class Screen { SPLASH, HOME, EXPLORE, DETAIL, CART, TRACKING, ORDERS, PROFILE, STUDIO }
+enum class Screen { SPLASH, LOGIN, HOME, EXPLORE, DETAIL, CART, TRACKING, ORDERS, PROFILE, STUDIO, API, PERMISSIONS }
 
 class AppState(private val context: Context) {
     var screen by mutableStateOf(Screen.SPLASH)
@@ -21,12 +21,31 @@ class AppState(private val context: Context) {
     var userEmail by mutableStateOf("")
     var message by mutableStateOf("")
     var lastOrderId by mutableStateOf("")
+    var isLoggedIn by mutableStateOf(false)
 
     val cart = mutableStateListOf<CartItem>()
     val orders = mutableStateListOf<Order>()
     val favourites = mutableStateListOf<Int>()
 
-    init { load() }
+    init {
+        load()
+        isLoggedIn = SecureTokenStore.readToken(context) != null
+    }
+
+    fun loginUser(name: String, email: String) {
+        if (name.isNotBlank()) userName = name
+        if (email.isNotBlank()) userEmail = email
+        isLoggedIn = true
+        save()
+        message = "Welcome, " + userName
+    }
+
+    fun logout() {
+        SecureTokenStore.clearToken(context)
+        isLoggedIn = false
+        message = "Logged out"
+        screen = Screen.LOGIN
+    }
 
     val cartCount: Int get() = cart.sumOf { it.qty }
     val subtotal: Int get() = cart.sumOf { it.price * it.qty }

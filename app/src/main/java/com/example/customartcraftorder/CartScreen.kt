@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 // ---------------- 4. Cart & Delivery / Checkout ----------------
 @Composable
 fun CartScreen(state: AppState) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(state.userName) }
     var phone by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
@@ -58,9 +60,9 @@ fun CartScreen(state: AppState) {
 
     // Totals are calculated in ONE place here.
     val subtotal = state.subtotal
-    val discount = if (couponApplied) subtotal * 10 / 100 else 0
-    val delivery = if (subtotal == 0 || subtotal - discount >= 3000) 0 else 250
-    val grandTotal = subtotal - discount + delivery
+    val discount = CartLogic.discount(subtotal, couponApplied)
+    val delivery = CartLogic.delivery(subtotal, discount)
+    val grandTotal = CartLogic.grandTotal(subtotal, couponApplied)
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { TopBar("Cart & Delivery", state, Screen.HOME) }
@@ -206,7 +208,7 @@ fun CartScreen(state: AppState) {
                             modifier = Modifier.height(54.dp)
                                 .clip(RoundedCornerShape(12.dp)).background(Teal)
                                 .clickable {
-                                    if (coupon.trim().uppercase() == "CRAFT10") {
+                                    if (CartLogic.isCouponValid(coupon)) {
                                         couponApplied = true
                                         error = ""
                                         state.message = "CRAFT10 applied, 10% off"
@@ -284,6 +286,10 @@ fun CartScreen(state: AppState) {
                                 val fullAddress = name + ", " + address + ", " + city +
                                     " (" + phone + ")"
                                 state.placeOrder(fullAddress, payment, grandTotal)
+                                NotificationHelper.show(
+                                    context, "Task completed",
+                                    "Your order has been placed successfully"
+                                )
                                 state.message = "Order placed successfully"
                                 state.screen = Screen.TRACKING
                             }

@@ -94,13 +94,16 @@ fun SplashScreen(state: AppState) {
             if (page < 2) "Next" else "Get Started",
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (page < 2) page++ else state.screen = Screen.HOME
+            if (page < 2) page++
+            else state.screen = if (state.isLoggedIn) Screen.HOME else Screen.LOGIN
         }
         if (page < 2) {
             Spacer(Modifier.height(8.dp))
             Text("Skip", color = Grey, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable { state.screen = Screen.HOME }
+                modifier = Modifier.fillMaxWidth().clickable {
+                    state.screen = if (state.isLoggedIn) Screen.HOME else Screen.LOGIN
+                }
                     .padding(8.dp))
         }
         Spacer(Modifier.height(16.dp))

@@ -75,7 +75,9 @@ fun ProfileScreen(state: AppState) {
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                if (state.userEmail.isBlank()) "Save your name below"
+                                if (state.isLoggedIn) "Logged in" +
+                                    if (state.userEmail.isBlank()) "" else " - " + state.userEmail
+                                else if (state.userEmail.isBlank()) "Guest - save your name below"
                                 else state.userEmail,
                                 color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp
                             )
@@ -124,11 +126,26 @@ fun ProfileScreen(state: AppState) {
                     state.screen = Screen.EXPLORE
                     state.message = "Tap ♥ on any craft to save it"
                 }
+                ProfileRow("🌐", "API & Token", "Dummy API, status codes and secure token") {
+                    state.screen = Screen.API
+                }
+                ProfileRow("🔐", "Permissions & Notifications", "Camera, gallery, location") {
+                    state.screen = Screen.PERMISSIONS
+                }
                 ProfileRow("🎟️", "Coupon", "Use CRAFT10 for 10% off") {
                     state.message = "Coupon code: CRAFT10"
                 }
                 ProfileRow("ℹ️", "About App", "Custom Art Craft Order v2") {
                     state.message = "Handmade crafts, made in Faisalabad"
+                }
+                if (state.isLoggedIn) {
+                    ProfileRow("🚪", "Logout", "Token delete karke login page par jao") {
+                        state.logout()
+                    }
+                } else {
+                    ProfileRow("🔑", "Login", "Login page kholo") {
+                        state.screen = Screen.LOGIN
+                    }
                 }
             }
         }

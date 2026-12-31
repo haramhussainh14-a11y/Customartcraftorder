@@ -49,6 +49,7 @@ fun CraftifyApp() {
         Box(modifier = Modifier.weight(1f)) {
             when (state.screen) {
                 Screen.SPLASH -> SplashScreen(state)
+                Screen.LOGIN -> LoginScreen(state)
                 Screen.HOME -> HomeScreen(state)
                 Screen.EXPLORE -> ExploreScreen(state)
                 Screen.DETAIL -> DetailScreen(state)
@@ -57,9 +58,11 @@ fun CraftifyApp() {
                 Screen.ORDERS -> OrdersScreen(state)
                 Screen.PROFILE -> ProfileScreen(state)
                 Screen.STUDIO -> StudioScreen(state)
+                Screen.API -> ApiScreen(state)
+                Screen.PERMISSIONS -> PermissionsScreen(state)
             }
         }
-        if (state.screen != Screen.SPLASH) {
+        if (state.screen != Screen.SPLASH && state.screen != Screen.LOGIN) {
             MessageBar(state)
             BottomBar(state)
         }
